@@ -5,13 +5,12 @@ import os
 from pathlib import Path
 
 import streamlit as st
-from chromadb.errors import ChromaError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from maintenance_rag.assistant import NO_ANSWER, Answer, ask
 from maintenance_rag.documents import Chunk, load_chunks
 from maintenance_rag.gemini import DEFAULT_ANSWER_MODEL, EMBEDDING_VERSION, GeminiClient, GeminiError
-from maintenance_rag.index import open_index
+from maintenance_rag.index import VectorStoreError, open_index
 
 ROOT = Path(__file__).resolve().parent
 QUESTIONS = (
@@ -124,7 +123,7 @@ def main() -> None:
                 st.session_state.result = (question, answer)
             except GeminiError as exc:
                 st.error(str(exc))
-            except (ChromaError, OSError):
+            except (VectorStoreError, OSError):
                 logging.exception("Could not open or query the Chroma index")
                 st.error("The search index is unavailable. Please try again.")
 

@@ -1,11 +1,15 @@
 """Retrieve evidence, generate an extractive answer, and verify its citations."""
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-from chromadb.api.models.Collection import Collection
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from .gemini import MAX_EXCERPTS, GeminiClient
 from .index import Hit, retrieve
+
+if TYPE_CHECKING:
+    from chromadb import Collection
 
 NO_ANSWER = "I couldn't find enough information in the maintenance knowledge base to answer that question."
 

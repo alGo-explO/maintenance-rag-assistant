@@ -1,5 +1,7 @@
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from dataclasses import replace
@@ -122,6 +124,21 @@ class RagTests(unittest.TestCase):
     def test_api_quota_error_is_safe_to_display(self, _post):
         with self.assertRaisesRegex(GeminiError, "quota or rate limit"):
             self.gemini.embed_query(QUESTION)
+
+    def test_streamlit_cold_start_defers_chroma_import(self):
+        check = """
+import sys
+from streamlit.testing.v1 import AppTest
+
+app = AppTest.from_file("app.py").run()
+assert not app.exception, app.exception
+assert app.title[0].value == "Maintenance Desk"
+assert "chromadb" not in sys.modules
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", check], cwd=ROOT, capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
     @patch("maintenance_rag.gemini.requests.post", side_effect=gemini_fixture)
